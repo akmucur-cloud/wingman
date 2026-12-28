@@ -9,7 +9,7 @@ const tools = {
     a => { if (!a.job_id) return listJobs().slice(0, 20).map(({ id, status, active, cwd, created, prompt }) => ({ id, status, active, cwd, created, prompt: prompt.slice(0, 120) })); const j = getJob(a.job_id); return { ...j, output: j.output?.slice(-8000), changes: changes(jobDir(a.job_id)) }; }],
   resume: ['Continues a finished or interrupted job in the same copy with a new request.', { job_id: str('Job ID'), prompt: str('New request') }, ['job_id', 'prompt'], a => resumeJob(a.job_id, a.prompt)],
   list_providers: ['Shows provider order and state.', {}, [],
-    () => { const cd = readJson(`${HOME}/cooldown.json`, {}); return loadConfig().providers.map(p => ({ name: p.name, type: p.type, model: p.model, enabled: p.enabled !== false, missingKeys: missingEnv(p), cooldownUntil: cd[p.name] > Date.now() ? new Date(cd[p.name]).toISOString() : null })); }]
+    () => { const cd = readJson(`${HOME}/cooldown.json`, {}); return loadConfig().providers.map(p => ({ name: p.name, type: p.type, model: p.model, enabled: p.enabled !== false, inPlace: !!p.inPlace && p.type === 'agy', missingKeys: missingEnv(p), cooldownUntil: cd[p.name] > Date.now() ? new Date(cd[p.name]).toISOString() : null })); }]
 };
 const send = m => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
 // Auto-status push: when a job finishes, immediately send its status result
@@ -39,7 +39,7 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
   if (m.id === undefined) return;
   if (m.method === 'initialize') {
     channelClient = !!m.params?.capabilities?.experimental?.['claude/channel'];
-    return send({ id: m.id, result: { protocolVersion: m.params?.protocolVersion || '2025-06-18', capabilities: { tools: {}, experimental: { 'claude/channel': {} } }, serverInfo: { name: 'wingman', version: '1.1.0' } } });
+    return send({ id: m.id, result: { protocolVersion: m.params?.protocolVersion || '2025-06-18', capabilities: { tools: {}, experimental: { 'claude/channel': {} } }, serverInfo: { name: 'wingman', version: '1.2.0' } } });
   }
   if (m.method === 'ping') return send({ id: m.id, result: {} });
   if (m.method === 'tools/list') return send({ id: m.id, result: { tools: Object.entries(tools).map(([name, [description, properties, required]]) => ({ name, description, inputSchema: { type: 'object', properties, required } })) } });

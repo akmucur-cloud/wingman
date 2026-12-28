@@ -18,6 +18,7 @@ Claude Code kullanım limitine ulaşınca durur. Wingman bunu fark eder, son ist
 - **Kopyada çalışır.** Diğer modeller projenin kopyasını düzenler ve komut çalıştıramaz. Claude'a, asıl dosyaları değiştirmeden önce sana sorması söylenir.
 - **Ayarlanmaya hazır 19 model.** Tek satırla kendininkini ekleyebilirsin.
 - **Gerçek bir pencere.** Durumu gör, klasör seç, API anahtarı ekle ve test et.
+- **`/wingman` skill'i.** Limiti beklemeden iş devret, durumuna bak, sonucu Claude'a kontrol ettir: `/wingman utils.js için test yaz`.
 - **Dört dil.** English, Русский, Türkçe, 中文.
 
 ## Kurulum

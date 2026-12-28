@@ -15,6 +15,8 @@ Windows only. Requires [Node.js 20+](https://nodejs.org) and Claude Code. Option
 
 Open it later from the **Wingman** desktop shortcut. To remove it, run `uninstall.cmd`.
 
+In Claude Code, type `/wingman` to hand over a task yourself, check on it or apply its result.
+
 ## Русский
 1. Распакуйте весь архив и дважды щёлкните `install.cmd`.
 2. Пройдите три шага настройки: язык, папка проекта, бесплатный ключ.

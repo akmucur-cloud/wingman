@@ -18,6 +18,7 @@ Claude Code stops when you reach your usage limit. Wingman notices, hands your l
 - **Works on a copy.** The other models edit a copy of your project and cannot run commands. Claude is told to ask you before it changes the originals.
 - **19 models ready to configure.** Add your own with one line.
 - **A real window.** See the status, pick folders, add and test API keys.
+- **A `/wingman` skill.** Hand over a task before the limit, check on it, and have Claude review the result: `/wingman write tests for utils.js`.
 - **Four languages.** English, Русский, Türkçe, 中文.
 
 ## Install

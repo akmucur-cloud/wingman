@@ -4,7 +4,7 @@ process.chdir(import.meta.dirname);
 fs.rmSync('dist', { recursive: true, force: true });
 fs.rmSync('build', { recursive: true, force: true });
 fs.mkdirSync('dist/wingman', { recursive: true });
-for (const f of ['core.mjs', 'hook.mjs', 'mcp.mjs', 'status.mjs', 'watch.mjs', 'install.mjs', 'lang.json', 'wingman.ps1', 'install.cmd', 'uninstall.cmd', 'uninstall.ps1', 'LICENSE', 'logo.ico', 'logo.svg', 'akmucurdev.png']) fs.copyFileSync(f, `dist/wingman/${f}`);
+for (const f of ['core.mjs', 'hook.mjs', 'mcp.mjs', 'status.mjs', 'watch.mjs', 'SKILL.md', 'install.mjs', 'lang.json', 'wingman.ps1', 'install.cmd', 'uninstall.cmd', 'uninstall.ps1', 'LICENSE', 'logo.ico', 'logo.svg', 'akmucurdev.png']) fs.copyFileSync(f, `dist/wingman/${f}`);
 fs.copyFileSync('docs/package-readme.md', 'dist/wingman/README.md');
 fs.copyFileSync('providers.default.json', 'dist/wingman/providers.json');
 const run = (c, a) => { const r = spawnSync(c, a, { stdio: 'inherit' }); if (r.status) process.exit(r.status || 1); };
