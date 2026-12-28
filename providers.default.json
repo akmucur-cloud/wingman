@@ -1,0 +1,28 @@
+{
+  "roots": [],
+  "timeoutMinutes": 15,
+  "cooldownMinutes": 60,
+  "maxContextChars": 40000,
+  "maxCopyMB": 200,
+  "providers": [
+    { "name": "antigravity", "type": "agy" },
+    { "name": "deepseek", "type": "opencode", "model": "opencode/deepseek-v4.1-flash-free" },
+    { "name": "muse-ember", "type": "opencode", "model": "opencode/muse-ember-1.1-free" },
+    { "name": "flint", "type": "opencode", "model": "opencode/flint-v1.1-free" },
+    { "name": "hy4", "type": "opencode", "model": "opencode/hy4-flash-free" },
+    { "name": "mimo", "type": "opencode", "model": "opencode/mimo-v2.6-flash-free" },
+    { "name": "nemotron", "type": "opencode", "model": "opencode/nemotron-3.5-lightning-free" },
+    { "name": "iceman", "type": "opencode", "model": "opencode/iceman-free" },
+    { "name": "nemotron-super", "type": "opencode", "model": "opencode/nemotron-3.5-super-vl-free" },
+    { "name": "gemini-api", "type": "openai-compatible", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.8-flash", "apiKeyEnv": "GEMINI_API_KEY", "keyUrl": "https://aistudio.google.com/app/apikey" },
+    { "name": "gemini-lite", "recommended": true, "type": "openai-compatible", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.5-flash-lite", "apiKeyEnv": "GEMINI_API_KEY", "keyUrl": "https://aistudio.google.com/app/apikey" },
+    { "name": "nvidia", "type": "openai-compatible", "baseUrl": "https://integrate.api.nvidia.com/v1", "model": "qwen/qwen4-35b-a3b", "apiKeyEnv": "NVIDIA_API_KEY", "keyUrl": "https://build.nvidia.com/settings/api-keys" },
+    { "name": "openrouter", "type": "openai-compatible", "baseUrl": "https://openrouter.ai/api/v1", "model": "z-ai/glm-5.3:free", "apiKeyEnv": "OPENROUTER_API_KEY", "keyUrl": "https://openrouter.ai/settings/keys" },
+    { "name": "zai", "type": "openai-compatible", "baseUrl": "https://api.z.ai/api/paas/v4", "model": "glm-4.7-flash", "apiKeyEnv": "ZAI_API_KEY", "keyUrl": "https://z.ai/manage-apikey/apikey-list" },
+    { "name": "cohere", "type": "openai-compatible", "baseUrl": "https://api.cohere.ai/compatibility/v1", "model": "command-a-plus-05-2026", "apiKeyEnv": "COHERE_API_KEY", "keyUrl": "https://dashboard.cohere.com/api-keys" },
+    { "name": "sambanova", "type": "openai-compatible", "baseUrl": "https://api.sambanova.ai/v1", "model": "gpt-oss-120b", "apiKeyEnv": "SAMBANOVA_API_KEY", "keyUrl": "https://cloud.sambanova.ai/apis" },
+    { "name": "cloudflare", "type": "openai-compatible", "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1", "model": "@cf/openai/gpt-oss-120b", "apiKeyEnv": "CLOUDFLARE_API_TOKEN", "keyUrl": "https://dash.cloudflare.com/profile/api-tokens" },
+    { "name": "groq", "type": "openai-compatible", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyEnv": "GROQ_API_KEY", "keyUrl": "https://console.groq.com/keys", "maxContextChars": 8000 },
+    { "name": "ollama-local", "type": "ollama", "model": "llama3.2:3b", "enabled": false, "maxContextChars": 4000 }
+  ]
+}
