@@ -2,16 +2,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { HOME, readJson, loadConfig, listJobs, getJob, jobDir, changes, missingEnv, envNames, envValue, keyCheck, testKey, installed, claudeDir, claudeJson } from './core.mjs';
+import { HOME, readJson, loadConfig, listJobs, getJob, jobDir, changes, missingEnv, envNames, envValue, keyCheck, testKey, installed, ensureProviderServices, claudeDir, claudeJson } from './core.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const [mode, id] = process.argv.slice(2);
+const [mode, id, part] = process.argv.slice(2);
 if (mode === 'job') {
-  const j = getJob(id);
-  console.log(JSON.stringify({ ...j, changes: changes(jobDir(id)) }));
+  const j = getJob(id), dir = jobDir(id);
+  const liveFile = path.join(dir, 'live.txt'), logFile = path.join(dir, 'log.txt');
+  const f = fs.existsSync(liveFile) ? liveFile : fs.existsSync(logFile) ? logFile : null;
+  const liveLog = f ? fs.readFileSync(f, 'utf8').slice(-12000) : '';
+  console.log(JSON.stringify({ ...j, changes: part === 'live' && ['queued', 'running'].includes(j.status) ? null : changes(dir), liveLog }));
 } else if (mode === 'test') {
   const p = loadConfig().providers.find(x => x.name === id);
   console.log(JSON.stringify({ name: id, ...(p ? await testKey(p) : { ok: false, message: 'missing' }) }));
+} else if (mode === 'services') {
+  console.log(JSON.stringify(await ensureProviderServices()));
 } else {
   const settings = readJson(path.join(claudeDir, 'settings.json'), {});
   const isHook = h => { const f = h.args?.[0] || h.command?.match(/"([^"]+)"/)?.[1] || ''; return /wingman\/(?:app\/)?hook\.mjs$/.test(f.replaceAll('\\', '/')) && fs.existsSync(f) && (!h.args || fs.existsSync(h.command)); };

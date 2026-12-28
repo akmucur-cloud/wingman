@@ -101,3 +101,54 @@ test('devam mesajı yine limite takılırsa bildirim kaybolmaz', async () => {
   assert.equal(own().length, 1);
   assert.notEqual(hook('UserPromptSubmit', 's3'), '');
 });
+
+test('sağlayıcının verdiği sıfırlanma süresi okunur', () => {
+  assert.equal(c.resetDelay('Individual quota reached. Resets in 20h24m24s.'), 73464000);
+  assert.equal(c.resetDelay('HTTP 429: rate limit'), 0);
+});
+test('Wingman kaydı Claude yanıtı sayılmaz', () => {
+  const f = path.join(T, 'w.jsonl');
+  fs.writeFileSync(f, [{ type: 'user', message: { content: 'yap' } }, { type: 'assistant', message: { id: 'msg_wingman_1', content: [{ type: 'text', text: 'bitti' }] } }].map(JSON.stringify).join('\n'));
+  const r = c.readTranscript(f);
+  assert.equal(r.replies, 0);
+  assert.equal(r.messages.length, 2);
+});
+test('dört dilde aynı metinler var', () => {
+  const l = c.readJson('lang.json'), keys = Object.keys(l.en).sort();
+  for (const k of Object.keys(l)) assert.deepEqual(Object.keys(l[k]).sort(), keys);
+  const used = [...(fs.readFileSync('core.mjs', 'utf8') + fs.readFileSync('watch.mjs', 'utf8')).matchAll(/say\('([^']+)'/g)].map(m => m[1]);
+  for (const k of used) assert.ok(l.en[k], k);
+});
+
+const csc = 'C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe';
+test('asıl projede çalışma yedeklenir, yarım düzenleme raporda kalır', { skip: !fs.existsSync(csc) }, async () => {
+  const src = path.join(T, 'agy.cs'), exe = path.join(T, 'agy.exe'), p2 = path.join(T, 'proj2'), cfgFile = process.env.WINGMAN_CONFIG, old = fs.readFileSync(cfgFile, 'utf8');
+  fs.writeFileSync(src, `using System;using System.IO;class P{static int Main(string[] a){if(Array.IndexOf(a,"-p")<0)return 0;File.WriteAllText("a.txt","agy");File.WriteAllText("args.log",string.Join("\\n",a));bool bad=File.Exists("bozuk.txt");Console.WriteLine("{\\"event\\":\\"init\\",\\"conversation_id\\":\\"k1\\"}");Console.WriteLine(bad?"{\\"event\\":\\"result\\",\\"result\\":{\\"status\\":\\"ERROR\\",\\"error\\":\\"quota reached. Resets in 2h.\\"}}":"{\\"event\\":\\"result\\",\\"result\\":{\\"status\\":\\"OK\\",\\"response\\":\\"oldu\\"}}");return 0;}}`);
+  const built = spawnSync(csc, ['/nologo', `/out:${exe}`, src], { encoding: 'utf8' });
+  assert.equal(built.status, 0, built.stdout);
+  const cfg = JSON.parse(old);
+  fs.mkdirSync(p2);
+  fs.writeFileSync(path.join(p2, 'a.txt'), 'eski');
+  fs.writeFileSync(path.join(p2, '.env'), 'X=1');
+  fs.writeFileSync(cfgFile, JSON.stringify({ ...cfg, roots: [proj, p2], providers: [{ name: 'agy', type: 'agy', command: exe, inPlace: true }, cfg.providers[1]] }));
+  try {
+    const j = await wait(c.createJob({ cwd: p2, prompt: 'yap' }).id), dir = c.jobDir(j.id);
+    assert.equal(j.output, 'oldu', JSON.stringify(j.attempts));
+    assert.equal(j.conversationCmd, 'agy --conversation k1');
+    assert.equal(fs.readFileSync(path.join(j.backup, 'a.txt'), 'utf8'), 'eski');
+    assert.equal(fs.existsSync(path.join(j.backup, '.env')), false);
+    assert.match(fs.readFileSync(path.join(p2, 'args.log'), 'utf8'), /"deny":\[[^\]]*read_file\([^)]*\/\.env\)/);
+    fs.writeFileSync(path.join(p2, 'sonradan.txt'), 'kullanıcı');
+    assert.deepEqual(c.changes(dir).map(x => [x.file, x.change, x.inPlace]), [['a.txt', 'modified', true], ['args.log', 'added', true]]);
+    fs.writeFileSync(path.join(p2, 'a.txt'), 'eski');
+    fs.writeFileSync(path.join(p2, 'bozuk.txt'), '');
+    const before = Date.now(), k = await wait(c.createJob({ cwd: p2, prompt: 'yap' }).id), ch = c.changes(c.jobDir(k.id));
+    assert.deepEqual(k.attempts.map(x => !!x.ok), [false, true]);
+    assert.ok(ch.some(x => x.file === 'a.txt' && x.inPlace));
+    assert.ok(ch.some(x => x.file === 'a.txt' && !x.inPlace));
+    assert.ok(c.readJson(path.join(process.env.WINGMAN_HOME, 'cooldown.json')).agy >= before + 72e5);
+    const out = spawnSync(process.execPath, ['hook.mjs'], { env, encoding: 'utf8', input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', cwd: p2, session_id: 's9', transcript_path: tf }) }).stdout;
+    assert.match(out, /Background jobs that you delegated/);
+    assert.match(out, /did not finish/);
+  } finally { fs.writeFileSync(cfgFile, old); }
+});

@@ -122,7 +122,20 @@
     "setup.working": "Installing. This can take a minute...",
     "setup.failed": "Wingman could not be installed.",
     "setup.done": "Installed. The Wingman window is opening...",
-    "remove.ask": "Remove Wingman from this computer?"
+    "remove.ask": "Remove Wingman from this computer?",
+    "live.project": "Works directly in the real project",
+    "backup": "Original files (backup)",
+    "live.stream": "Live output:",
+    "live.waiting": "request sent, waiting for the answer...",
+    "live.backup": "Backing up the original files...",
+    "live.noBackup": "No backup was made:",
+    "live.copying": "Preparing the project copy...",
+    "live.none": "No job to watch yet. Try again when a job starts.",
+    "live.provider": "Provider",
+    "live.resume": "Continue in Antigravity",
+    "live.pending": "waiting...",
+    "live.switch": "A new job started, switching to it...",
+    "live.close": "Press Enter to close..."
   },
   "ru": {
     "headChecking": "Проверка...",
@@ -247,7 +260,20 @@
     "setup.working": "Установка. Это может занять минуту...",
     "setup.failed": "Не удалось установить Wingman.",
     "setup.done": "Установлено. Открывается окно Wingman...",
-    "remove.ask": "Удалить Wingman с этого компьютера?"
+    "remove.ask": "Удалить Wingman с этого компьютера?",
+    "live.project": "Работает прямо в основном проекте",
+    "backup": "Исходные файлы (резервная копия)",
+    "live.stream": "Вывод в реальном времени:",
+    "live.waiting": "запрос отправлен, ожидание ответа...",
+    "live.backup": "Создаётся резервная копия исходных файлов...",
+    "live.noBackup": "Резервная копия не создана:",
+    "live.copying": "Подготавливается копия проекта...",
+    "live.none": "Пока нет задач для просмотра. Повторите, когда задача начнётся.",
+    "live.provider": "Провайдер",
+    "live.resume": "Продолжить в Antigravity",
+    "live.pending": "ожидание...",
+    "live.switch": "Началась новая задача, переключаюсь на неё...",
+    "live.close": "Нажмите Enter, чтобы закрыть..."
   },
   "tr": {
     "headChecking": "Kontrol ediliyor...",
@@ -372,7 +398,20 @@
     "setup.working": "Kuruluyor. Bu bir dakika sürebilir...",
     "setup.failed": "Wingman kurulamadı.",
     "setup.done": "Kuruldu. Wingman penceresi açılıyor...",
-    "remove.ask": "Wingman bu bilgisayardan kaldırılsın mı?"
+    "remove.ask": "Wingman bu bilgisayardan kaldırılsın mı?",
+    "live.project": "Doğrudan asıl projede çalışır",
+    "backup": "Asıl dosyalar (yedek)",
+    "live.stream": "Canlı akış:",
+    "live.waiting": "istek gönderildi, yanıt bekleniyor...",
+    "live.backup": "Asıl dosyalar yedekleniyor...",
+    "live.noBackup": "Yedek alınamadı:",
+    "live.copying": "Proje kopyası hazırlanıyor...",
+    "live.none": "İzlenecek iş yok. Yeni bir iş başlayınca tekrar dene.",
+    "live.provider": "Sağlayıcı",
+    "live.resume": "Antigravity'de devam et",
+    "live.pending": "bekleniyor...",
+    "live.switch": "Yeni iş başladı, ona geçiliyor...",
+    "live.close": "Kapatmak için Enter'a bas..."
   },
   "zh": {
     "headChecking": "正在检查...",
@@ -497,6 +536,19 @@
     "setup.working": "正在安装，可能需要一分钟...",
     "setup.failed": "无法安装 Wingman。",
     "setup.done": "安装完成，正在打开 Wingman 窗口...",
-    "remove.ask": "要从此电脑中移除 Wingman 吗？"
+    "remove.ask": "要从此电脑中移除 Wingman 吗？",
+    "live.project": "直接在原项目中工作",
+    "backup": "原始文件（备份）",
+    "live.stream": "实时输出：",
+    "live.waiting": "请求已发送，正在等待回答...",
+    "live.backup": "正在备份原始文件...",
+    "live.noBackup": "未能创建备份：",
+    "live.copying": "正在准备项目副本...",
+    "live.none": "目前没有可查看的任务。任务开始后请重试。",
+    "live.provider": "提供商",
+    "live.resume": "在 Antigravity 中继续",
+    "live.pending": "等待中...",
+    "live.switch": "新任务已开始，正在切换...",
+    "live.close": "按 Enter 键关闭..."
   }
 }

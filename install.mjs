@@ -23,7 +23,7 @@ load(claudeJson);
 
 if (!removing && app !== here) {
   fs.mkdirSync(app, { recursive: true });
-  for (const f of ['core.mjs', 'hook.mjs', 'mcp.mjs', 'status.mjs', 'install.mjs', 'lang.json', 'wingman.ps1', 'uninstall.cmd', 'uninstall.ps1', 'LICENSE', 'README.md', 'logo.ico', 'logo.svg', 'akmucurdev.png', 'providers.json']) {
+  for (const f of ['core.mjs', 'hook.mjs', 'mcp.mjs', 'status.mjs', 'watch.mjs', 'install.mjs', 'lang.json', 'wingman.ps1', 'uninstall.cmd', 'uninstall.ps1', 'LICENSE', 'README.md', 'logo.ico', 'logo.svg', 'akmucurdev.png', 'providers.json']) {
     if (f === 'providers.json' && fs.existsSync(path.join(app, f))) continue;
     fs.copyFileSync(path.join(here, f), path.join(app, f));
   }
@@ -66,7 +66,7 @@ if ($env:WM_NODE) {
   $k = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Wingman'
   [void](New-Item $k -Force)
   $u = 'powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $env:WM_APP + '\\uninstall.ps1"'
-  $v = @{ DisplayName = 'Wingman'; DisplayIcon = $env:WM_APP + '\\logo.ico'; Publisher = 'akmucurdev'; DisplayVersion = '1.0.0'; InstallLocation = $env:WM_APP; UninstallString = $u }
+  $v = @{ DisplayName = 'Wingman'; DisplayIcon = $env:WM_APP + '\\logo.ico'; Publisher = 'akmucurdev'; DisplayVersion = '1.1.0'; InstallLocation = $env:WM_APP; UninstallString = $u }
   foreach ($n in $v.Keys) { Set-ItemProperty $k $n $v[$n] }
   foreach ($n in 'NoModify', 'NoRepair') { Set-ItemProperty $k $n 1 -Type DWord }
 }

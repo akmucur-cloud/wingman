@@ -173,18 +173,26 @@ function Update-View($s) {
     }
 }
 
-function Show-Job($id) {
-    $p = New-NodeProcess "job $id"
+function Show-Job($id, [switch]$live) {
+    $p = New-NodeProcess "job $id$(if ($live) { ' live' })"
     $j = $p.StandardOutput.ReadToEnd() | ConvertFrom-Json
-    $lines = @("$(Get-Text 'folder'): $($j.cwd)", "$(Get-Text 'copy'): $($j.work)", '', (Get-Text 'changed'))
-    if (@($j.changes).Count) { foreach ($c in $j.changes) { $lines += "  $($c.file) ($(Get-Text "change.$($c.change)"))$(if ($c.conflict) { " - $(Get-Text 'conflict')" })" } }
+    if ($null -eq $j.changes) { $j.changes = $script:lastChanges } else { $script:lastChanges = $j.changes }
+    $lines = @("$(Get-Text 'folder'): $($j.cwd)", $(if ($j.inPlace) { Get-Text 'live.project' } else { "$(Get-Text 'copy'): $($j.work)" }), $(if ($j.backup) { "$(Get-Text 'backup'): $($j.backup)" }), $(if ($j.conversationCmd) { "Antigravity: $($j.conversationCmd)" }), '', (Get-Text 'changed')) | Where-Object { $null -ne $_ }
+    if (@($j.changes).Count) { foreach ($c in $j.changes) { $lines += "  $($c.file) ($(Get-Text "change.$($c.change)"))$(if ($c.conflict) { " - $(Get-Text 'conflict')" })$(if ($c.inPlace -and -not $j.inPlace) { " - $(Get-Text 'live.project')" })" } }
     else { $lines += "  $(Get-Text 'none')"; if ($j.status -eq 'done') { $lines += "  $(Get-Text 'noChange')" } }
     if ($j.session) { $lines += '', "$(Get-Text 'back'): $(Get-Text $(if ($j.notified) { 'backDone' } else { 'backWait' }))" }
     $lines += '', (Get-Text 'tried')
     foreach ($a in $j.attempts) { $lines += "  $($a.provider): $(if ($a.ok) { Get-Text 'ok' } elseif ($a.error -eq 'cooldown') { Get-Text 'cooldown' } else { $a.error -replace '\s+', ' ' })" }
     if ($j.error) { $lines += '', "$(Get-Text 'error'): $($j.error)" }
-    if ($j.output) { $lines += '', (Get-Text 'answer'), ($j.output -replace "`r?`n", "`r`n") }
-    $detail.Text = $lines -join "`r`n"
+    if ($j.status -in 'running', 'queued' -and $j.liveLog) { $lines += '', (Get-Text 'live.stream'), ($j.liveLog -replace "`r?`n", "`r`n") }
+    elseif ($j.output) { $lines += '', (Get-Text 'answer'), ($j.output -replace "`r?`n", "`r`n") }
+    elseif ($j.liveLog) { $lines += '', (Get-Text 'live.stream'), ($j.liveLog -replace "`r?`n", "`r`n") }
+    $text = $lines -join "`r`n"
+    if ($detail.Text -ne $text) {
+        $detail.Text = $text
+        if ($live -and $j.status -in 'running', 'queued') { $detail.SelectionStart = $text.Length; $detail.ScrollToCaret() }
+    }
+    $script:selectedJobRunning = ($j.status -in 'running', 'queued')
     $open.Tag = $j.work; $open.Enabled = Test-Path -LiteralPath $j.work
 }
 
@@ -405,6 +413,7 @@ $timer.Add_Tick({
             $script:nextRun = [DateTime]::Now.AddSeconds(5)
             if (-not $text) { throw 'status.mjs' }
             Update-View ($text | ConvertFrom-Json)
+            if ($script:selectedJobRunning -and $jobList.SelectedItems.Count) { try { Show-Job $jobList.SelectedItems[0].Tag -live } catch {} }
             if (-not $script:wizDone) { Start-Wizard }
         } elseif ([DateTime]::Now -ge $script:nextRun) {
             $script:proc = New-NodeProcess $(if ($script:full) { 'full' } else { 'quick' })
@@ -413,7 +422,10 @@ $timer.Add_Tick({
         }
     } catch { $head.Text = Get-Text 'headError'; $head.ForeColor = $red; $info.Text = "$_"; $script:nextRun = [DateTime]::Now.AddSeconds(5) }
 })
+function Start-ProviderServices {
+    try { [void](New-NodeProcess 'services') } catch {}
+}
 Set-Texts
-$form.Add_Shown({ $timer.Start() })
+$form.Add_Shown({ Start-ProviderServices; $timer.Start() })
 $form.Add_FormClosed({ $timer.Stop() })
 [Windows.Forms.Application]::Run($form)
